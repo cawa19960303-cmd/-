@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRESH Restaurant • Меню</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .heading { font-family: 'Playfair Display', sans-serif; }
+        .menu-card { transition: all 0.3s ease; }
+        .menu-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+        .nav-link { position: relative; }
+        .nav-link:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 3px;
+            bottom: -4px;
+            left: 0;
+            background-color: #10b981;
+            transition: width 0.3s;
+        }
+        .nav-link:hover:after { width: 100%; }
+    </style>
+</head>
+<body class="bg-stone-50">
+
+    <!-- Навігація по розділах -->
+    <nav class="bg-white shadow-md sticky top-0 z-50 border-b">
+        <div class="max-w-6xl mx-auto px-6 py-4">
+            <div class="flex flex-wrap gap-x-8 gap-y-3 text-lg font-medium justify-center">
+                <a href="#salads" class="nav-link text-emerald-800">Салати</a>
+                <a href="#snacks" class="nav-link text-emerald-800">Закуски</a>
+                <a href="#hot" class="nav-link text-emerald-800">Гарячі страви</a>
+                <a href="#meatfish" class="nav-link text-emerald-800">М'ясо & Риба</a>
+                <a href="#pizza" class="nav-link text-emerald-800">Піци</a>
+                <a href="#desserts" class="nav-link text-emerald-800">Десерти</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Шапка -->
+    <header class="bg-emerald-800 text-white py-8">
+        <div class="max-w-6xl mx-auto px-6 flex justify-between items-center">
+            <div>
+                <h1 class="heading text-5xl font-bold tracking-tight">FRESH</h1>
+                <p class="text-emerald-100 mt-1">restaurant</p>
+            </div>
+            <button onclick="showCart()" class="flex items-center gap-3 bg-white text-emerald-800 px-6 py-3 rounded-2xl font-medium hover:bg-emerald-100">
+                <i class="fa-solid fa-cart-shopping text-2xl"></i>
+                <span id="cart-count" class="font-bold text-2xl">0</span>
+            </button>
+        </div>
+    </header>
+
+    <div class="max-w-6xl mx-auto px-6 py-12">
+
+        <!-- САЛАТИ -->
+        <section id="salads" class="mb-20">
+            <h2 class="heading text-4xl font-bold mb-10 border-b-4 border-orange-500 inline-block">Салати</h2>
+            <div class="grid md:grid-cols-2 gap-6" id="salads-container"></div>
+        </section>
+
+        <!-- ЗАКУСКИ -->
+        <section id="snacks" class="mb-20">
+            <h2 class="heading text-4xl font-bold mb-10 border-b-4 border-orange-500 inline-block">Закуски</h2>
+            <div class="grid md:grid-cols-2 gap-6" id="snacks-container"></div>
+        </section>
+
+        <!-- ГАРЯЧІ СТРАВИ -->
+        <section id="hot" class="mb-20">
+            <h2 class="heading text-4xl font-bold mb-10 border-b-4 border-orange-500 inline-block">Гарячі страви</h2>
+            <div class="grid md:grid-cols-2 gap-6" id="hot-container"></div>
+        </section>
+
+        <!-- М'ЯСО ТА РИБА -->
+        <section id="meatfish" class="mb-20">
+            <h2 class="heading text-4xl font-bold mb-10 border-b-4 border-orange-500 inline-block">Страви з м'яса та риби</h2>
+            <div class="grid md:grid-cols-2 gap-6" id="meatfish-container"></div>
+        </section>
+
+        <!-- ПІЦИ -->
+        <section id="pizza" class="mb-20">
+            <h2 class="heading text-4xl font-bold mb-10 border-b-4 border-orange-500 inline-block">Піци</h2>
+            <div class="grid md:grid-cols-2 gap-6" id="pizza-container"></div>
+        </section>
+
+        <!-- ДЕСЕРТИ -->
+        <section id="desserts" class="mb-20">
+            <h2 class="heading text-4xl font-bold mb-10 border-b-4 border-orange-500 inline-block">Десерти</h2>
+            <div class="grid md:grid-cols-2 gap-6" id="desserts-container"></div>
+        </section>
+    </div>
+
+    <!-- Кошик -->
+    <div id="cart-modal" class="hidden fixed inset-0 bg-black/70 z-[100] flex items-center justify-center">
+        <div class="bg-white w-full max-w-lg mx-4 rounded-3xl overflow-hidden">
+            <div class="p-6 border-b flex justify-between items-center">
+                <h3 class="text-2xl font-bold">Ваш кошик</h3>
+                <button onclick="hideCart()" class="text-4xl leading-none">×</button>
+            </div>
+            <div id="cart-items" class="p-6 max-h-[60vh] overflow-auto"></div>
+            <div class="p-6 border-t bg-stone-50">
+                <div class="flex justify-between text-2xl font-bold mb-6">
+                    <span>Разом:</span>
+                    <span id="total-price">0 грн</span>
+                </div>
+                <button onclick="submitOrder()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-5 rounded-2xl text-lg font-medium">
+                    Надіслати замовлення
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+
+        const menuData = {
+            salads: [{name:"Салат з морепродуктами",weight:"300г",price:260},{name:"Каліфорнія",weight:"250г",price:245},{name:"Цезар",weight:"300г",price:225},{name:"Цезар з беконом",weight:"320г",price:250},{name:"Вкусняшка",weight:"250г",price:190},{name:"Грецький",weight:"300г",price:195},{name:"Фреш",weight:"200г",price:180},{name:"Овочева нарізка",weight:"350г",price:175},{name:"Салат з капусти",weight:"150г",price:140},{name:"Салат \"Літо\"",weight:"150г",price:85},{name:"Салат з хамоном",weight:"300г",price:240},{name:"Салат з тунцем",weight:"300г",price:220}],
+            snacks: [{name:"Домашня нарізка",weight:"300г",price:320},{name:"Ковбаса + Сир",weight:"300г",price:310},{name:"Оселедець з цибулею",weight:"300г",price:210},{name:"Свіже сальце",weight:"150г",price:95},{name:"Закуска з оселедцем",weight:"6 шт",price:250},{name:"Асорті сирів",weight:"300г",price:350},{name:"Огірки по-тайськи",weight:"200г",price:110},{name:"Бутерброд з червоною рибою",weight:"1 шт",price:90},{name:"Брускета",weight:"1 шт",price:75},{name:"Нарізка з хамоном",weight:"250г",price:350}],
+            hot: [{name:"Картопля фрі",weight:"200г",price:65},{name:"Картопля по-селянськи",weight:"200г",price:65},{name:"Картопля по-козацьки",weight:"200г",price:70},{name:"Картопля по-домашньому",weight:"200г",price:60},{name:"Деруни",weight:"200г",price:115},{name:"Вареники з капустою смажені",weight:"200г",price:110},{name:"Млинці з грибами",weight:"2 шт",price:85},{name:"Млинці з м'ясом",weight:"2 шт",price:95},{name:"Пельмені по-домашньому",weight:"200г",price:115},{name:"Сирні палички",weight:"200г",price:150},{name:"Курячі нагетси",weight:"200г",price:150},{name:"Сулугуні в лаваші",weight:"200г",price:150},{name:"Овочі гриль",weight:"200г",price:150}],
+            meatfish: [{name:"Стейк зі свинини",weight:"100г",price:95},{name:"Медальйони зі свинини",weight:"100г",price:110},{name:"Крило в медовому соусі",weight:"3 шт",price:140},{name:"Відбивна класична",weight:"100г",price:90},{name:"Відбивна з курки",weight:"100г",price:90},{name:"Піджарка зі свинини",weight:"100г",price:90},{name:"Стейк із курки",weight:"100г",price:85},{name:"Ребро під карамельним соусом",weight:"100г",price:90},{name:"Дорадо",weight:"100г",price:110},{name:"Скумбрія з овочами",weight:"1 шт",price:550},{name:"Стейк з лосося",weight:"100г",price:190}],
+            pizza: [{name:"Піца Маргарита",price:170},{name:"Піца М'ясна",price:185},{name:"Піца Салямі",price:185},{name:"Піца Гавайська",price:185},{name:"Піца 4 Сири",price:200},{name:"Піца по-Баварськи",price:200},{name:"Піца Цезар",price:200},{name:"Піца 4 М'яса",price:200},{name:"Піца Фірмова",price:240}],
+            desserts: [{name:"Фруктове морозиво",weight:"100г",price:80},{name:"Морозиво",weight:"100г",price:60},{name:"Млинці солодкі",weight:"150г",price:85},{name:"Фруктова нарізка",weight:"250г",price:250},{name:"Яблучний штрудель",price:95},{name:"Фруктовий салат з морозивом",weight:"100/50",price:95},{name:"Сирники",weight:"200г",price:150},{name:"Десерт \"Шоколадна пристрасть\"",weight:"100г",price:95}]
+        };
+
+        function createCard(item) {
+            return `
+                <div class="menu-card bg-white rounded-3xl p-6 shadow">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-semibold text-xl">${item.name}</h4>
+                            ${item.weight ? `<p class="text-stone-500 mt-1">${item.weight}</p>` : ''}
+                        </div>
+                        <div class="text-right">
+                            <span class="text-3xl font-bold text-emerald-700">${item.price} грн</span>
+                            <button onclick="addToCart('${item.name.replace(/'/g, "\\'")}', ${item.price})" 
+                                    class="mt-4 w-full bg-emerald-700 hover:bg-emerald-800 text-white py-3 rounded-2xl font-medium text-base">
+                                + Додати в кошик
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        // Рендер всіх розділів
+        function renderAll() {
+            document.getElementById('salads-container').innerHTML = menuData.salads.map(createCard).join('');
+            document.getElementById('snacks-container').innerHTML = menuData.snacks.map(createCard).join('');
+            document.getElementById('hot-container').innerHTML = menuData.hot.map(createCard).join('');
+            document.getElementById('meatfish-container').innerHTML = menuData.meatfish.map(createCard).join('');
+            document.getElementById('pizza-container').innerHTML = menuData.pizza.map(createCard).join('');
+            document.getElementById('desserts-container').innerHTML = menuData.desserts.map(createCard).join('');
+        }
+
+        function addToCart(name, price) {
+            cart.push({name, price});
+            document.getElementById('cart-count').textContent = cart.length;
+            
+            const toast = document.createElement('div');
+            toast.style = "position:fixed; bottom:20px; right:20px; background:#10b981; color:white; padding:14px 24px; border-radius:9999px; z-index:1000; box-shadow:0 10px 15px -3px rgb(0 0 0 / 0.2);";
+            toast.textContent = `${name} додано`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2000);
+        }
+
+        function showCart() {
+            let html = '';
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price;
+                html += `<div class="flex justify-between py-3 border-b"><span>${item.name}</span><span class="font-medium">${item.price} грн</span></div>`;
+            });
+            document.getElementById('cart-items').innerHTML = html || '<p class="text-center py-12 text-stone-400">Кошик порожній</p>';
+            document.getElementById('total-price').textContent = total + ' грн';
+            document.getElementById('cart-modal').classList.remove('hidden');
+        }
+
+        function hideCart() {
+            document.getElementById('cart-modal').classList.add('hidden');
+        }
+
+        function submitOrder() {
+            if (cart.length === 0) return alert("Кошик порожній!");
+            alert("✅ Замовлення прийнято!\n\nМи скоро з вами зв'яжемося.\nЗагальна сума: " + cart.reduce((a, b) => a + b.price, 0) + " грн");
+            cart = [];
+            document.getElementById('cart-count').textContent = "0";
+            hideCart();
+        }
+
+        // Запуск
+        window.onload = renderAll;
+    </script>
+</body>
+</html>
